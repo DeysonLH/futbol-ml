@@ -11,7 +11,8 @@
 - **Partidos:** resultado, goles, doble oportunidad, ambos anotan, hándicap, marcador correcto, primer tiempo, córners, tarjetas, tiros y tiros al arco.
 - **Jugadores:** probabilidad de anotar, asistir, tirar, tirar al arco y recibir tarjeta; atajadas del arquero.
 - **Promedios:** lo que hace y recibe cada equipo, en total, en casa y de visita, con rachas y enfrentamientos.
-- **Comparación:** junto a cada probabilidad, el promedio de hasta 20 casas de apuestas, sin su margen.
+- **Comparación:** junto a cada probabilidad, la cuota promedio de hasta 20 casas de apuestas.
+- **Simulador:** cupones con dinero ficticio que se resuelven solos con el resultado real, para comprobar si los datos aciertan.
 - **Precisión:** una página con los aciertos y errores del modelo.
 
 ![La app en la laptop](docs/img/app-laptop.png)
@@ -55,6 +56,17 @@ flowchart LR
 2. **Mercados** ([`mercados.py`](src/futbol_ml/mercados.py)): todos salen de la misma distribución de goles, así que no se contradicen.
 3. **Jugadores** ([`jugadores.py`](src/futbol_ml/jugadores.py)): cada uno parte de la media de su posición y se aleja de ella al sumar minutos. Así, dos goles en 60 minutos no pesan más que una temporada de Haaland.
 4. **Gemini** ([`gemini.py`](src/futbol_ml/gemini.py)): solo redacta. Si escribe una cifra que no está en los datos, su texto se descarta.
+
+## Simulador de cupones
+
+Sirve para poner a prueba las probabilidades **sin dinero real**. El saldo ficticio va de 0 a 50 000 soles y todo se guarda solo en el dispositivo.
+
+- **Simples, Bet Builder y combinadas.** Las cuotas de partidos distintos se multiplican. Las de un mismo partido se corrigen, porque sus selecciones no son independientes: por dos selecciones de 5.00 y 1.20 paga 5.64, y una casa real pagaba 5.60.
+- **Cuotas estimadas (est.).** Si ninguna casa publica una cuota, se calcula con la probabilidad del modelo menos un margen de 6 %.
+- **Resolución automática.** Con los datos de la madrugada siguiente. Si un jugador no participa, su selección se anula.
+- **¿Acierta?** La app compara los cupones ganados con los que el modelo esperaba ganar.
+
+Las reglas están en [`apuestas.js`](web/apuestas.js), separadas de la pantalla y probadas con partidos ya jugados.
 
 ## Laboratorio: ¿qué modelo gana?
 
@@ -144,6 +156,7 @@ pip install -r requirements.txt && pip install -e .
 futbol-ml publicar                     # baja los datos del día y recalcula todo (1 minuto)
 python -m http.server 8200 -d web      # abre la app en localhost:8200
 pytest                                 # 37 pruebas, sin internet
+node --test tests/web/*.test.mjs       # 8 pruebas del simulador
 ```
 
 Para los resúmenes con Gemini, crea una clave gratuita en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en la variable `GEMINI_API_KEY`. Sin ella, la app usa resúmenes automáticos.

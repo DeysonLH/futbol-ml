@@ -151,6 +151,27 @@ def promedios(r: pd.DataFrame, equipo: str) -> dict:
     return salida
 
 
+def resultados(r: pd.DataFrame, p: pd.DataFrame, dias: int = 60) -> dict:
+    """Lo que ocurrió en cada partido reciente, para decidir los cupones del simulador."""
+    r = r[r["fecha"] >= r["fecha"].max() - pd.Timedelta(days=dias)]
+    metas = ["minutos", "goles", "asistencias", "tiros", "arco", "tarjetas", "atajadas"]
+    por_equipo = {k: d for k, d in p.groupby(["fecha", "equipo"])}
+    salida = {}
+    for x in r.to_dict("records"):
+        def par(m, x=x):
+            a, b = x[f"{m}_l"], x[f"{m}_v"]
+            return None if pd.isna(a) or pd.isna(b) else [int(a), int(b)]
+
+        plantel = [por_equipo[k] for k in ((x["fecha"], x["local"]), (x["fecha"], x["visita"])) if k in por_equipo]
+        jugaron = {str(i): v for d in plantel for i, *v in d[["id", *metas]].astype(int).to_numpy().tolist()}
+        salida[f"{slug(x['local'])}|{slug(x['visita'])}"] = {
+            "f": str(x["fecha"].date()),
+            **{m: par(m) for m in ("goles", "goles1", "tiros", "arco", "corners", "tarjetas")},
+            # None = la fuente aún no trae jugadores; un jugador que falta en la lista no jugó
+            "jug": jugaron if len(plantel) == 2 else None}
+    return salida
+
+
 def _marcador(x) -> dict:
     return {"f": str(x.fecha.date()), "l": slug(x.local), "v": slug(x.visita), "g": [int(x.goles_l), int(x.goles_v)]}
 
@@ -247,6 +268,7 @@ def publicar(cfg: dict | None = None, ahora: datetime | None = None, bajar: bool
                 L = Libro()
                 L.mas_menos(f"atajadas-{lado}", f"Atajadas de {arq['n']}", "Jugadores", lineas_cercanas(esp, 3),
                             lambda q, esp=esp: mas_de(esp, par["alfa"]["arco"], q))
+                L.grupos[0]["jug"] = arq["id"]
                 grupos += L.grupos
         id_ = f"{x.inicio:%Y%m%d}-{a['id']}-{b['id']}"
         uno = grupos[0]["filas"]
@@ -292,9 +314,11 @@ def publicar(cfg: dict | None = None, ahora: datetime | None = None, bajar: bool
     ult = r.join(P, how="inner").sort_values("fecha").tail(60).iloc[::-1]
     aciertos = [_marcador(x) | {"liga": x.liga, "p": [round(x.p_l, 3), round(x.p_e, 3), round(x.p_v, 3)]}
                 for x in ult.itertuples()]
+    _escribir(WEB / "resultados.json", resultados(r, p))
     app = {"generado": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
            "gemini": any(v["autor"] == "gemini" for v in textos.values()),
            "ligas": ligas, "equipos": equipos, "otros": otros, "partidos": indice,
+           "primer_tiempo": round(par["primer_tiempo"], 4),
            "historial": {"desde": str(ya["fecha"].min().date()), "partidos": int(ya["partido"].nunique()),
                          "jugadores": int(p["id"].nunique())}}
     _escribir(WEB / "app.json", app)

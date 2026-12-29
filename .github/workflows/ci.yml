@@ -14,6 +14,7 @@ jobs:
       - run: pip install -r requirements.txt && pip install --no-deps -e .
       - run: ruff check .
       - run: pytest -q
+      - run: node --test tests/web/*.test.mjs
   docker:
     runs-on: ubuntu-latest
     steps:

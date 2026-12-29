@@ -1,3 +1,4 @@
+import * as C from './cupon.js';
 import { abrirOjo } from './ojo.js';
 
 // Python publica los datos cada día en la rama «datos». Si no se llega a ella, se usa la copia incluida en el sitio.
@@ -10,6 +11,7 @@ const fecha = (iso, o) => new Intl.DateTimeFormat('es-PE', o).format(new Date(is
 const hora = iso => fecha(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dia = iso => fecha(iso, { year: 'numeric', month: '2-digit', day: '2-digit' });
 const largo = iso => fecha(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+const cuando = iso => fecha(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const corta = f => fecha(f + 'T12:00:00Z', { day: 'numeric', month: 'short', year: '2-digit' });
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 
@@ -103,7 +105,7 @@ function verResumen(f) {
     <div class="carta"><b class="n">${pc(g.p)}</b><span class="suave chico">Más de 2.5 goles</span></div>
     <div class="carta"><b class="n">${pc(a.p)}</b><span class="suave chico">Ambos anotan</span></div></div>
   <div class="carta">${encabezado(f)}${[['tiros', 'Tiros'], ['arco', 'Tiros al arco'], ['corners', 'Córners'], ['tarjetas', 'Tarjetas'], ['faltas', 'Faltas']].map(([k, t]) => comparar(t, e[k][0], e[k][1])).join('')}<p class="nota">Lo que el modelo espera para este partido.</p></div>
-  ${top.length ? `<div class="carta"><h2>Quién puede anotar</h2>${top.map(j => filaJugador(j, 'gol')).join('')}<p class="nota">Si salen de titulares.</p></div>` : ''}
+  ${top.length ? `<div class="carta"><h2>Quién puede anotar</h2>${top.map(j => filaJugador(f, j, 'gol')).join('')}<p class="nota">Si salen de titulares.</p></div>` : ''}
   ${f.directo.length ? `<div class="carta"><h2>Últimos enfrentamientos</h2>${f.directo.map(filaJuego).join('')}</div>` : ''}`;
 }
 const encabezado = f => `<div class="cabeza2"><span>${escudo(f.l, 22)}${esc(club(f.l).nombre)}</span><span>${esc(club(f.v).nombre)}${escudo(f.v, 22)}</span></div>`;
@@ -117,21 +119,25 @@ const filaJuego = m => `<div class="juego"><span class="suave chico n">${corta(m
 function verMercados(f) {
   const secciones = [...new Set(f.grupos.map(g => g.seccion))];
   if (!secciones.includes(vista.seccion)) vista.seccion = secciones[0];
-  const casas = f.casas ? `La cifra grande es la probabilidad del modelo. Debajo, el promedio de hasta ${f.casas} casas: su probabilidad sin margen y su cuota.` : 'Aún no hay cuotas publicadas para este partido. Suelen aparecer unos días antes.';
+  const casas = f.casas ? `La cifra grande es la probabilidad del modelo. Debajo, la cuota promedio de hasta ${f.casas} casas; «est.» es una estimada. Toca una para agregarla a tu cupón de prueba.` : 'Aún no hay cuotas publicadas para este partido, así que todas son estimadas (est.). Toca una para agregarla a tu cupón de prueba.';
   return `<div class="fila-desliza">${chips('seccion', secciones.map(s => [s, s]), vista.seccion)}</div>
-  ${f.grupos.filter(g => g.seccion === vista.seccion).map((g, i) => `<details class="carta" ${i < 3 ? 'open' : ''}><summary>${esc(g.nombre)}</summary><div class="dentro">${pintarGrupo(g)}${g.nota ? `<p class="nota">${esc(g.nota)}</p>` : ''}</div></details>`).join('')}
-  <p class="nota">${casas} Cuando difieren mucho, lo normal es que se equivoque el modelo: las casas conocen lesiones y alineaciones.</p>`;
+  ${f.grupos.filter(g => g.seccion === vista.seccion).map((g, i) => `<details class="carta" ${i < 3 ? 'open' : ''}><summary>${esc(g.nombre)}</summary><div class="dentro">${pintarGrupo(f, g)}${g.nota ? `<p class="nota">${esc(g.nota)}</p>` : ''}</div></details>`).join('')}
+  ${compara(f)}<p class="nota">${casas}</p>`;
 }
-const casa = x => x.c ? `<small class="n">${x.m != null ? pc(x.m) + ' · ' : ''}${x.c.toFixed(2)}</small>` : '';
-const opcion = (x, corto) => `<div class="op" style="--p:${x.p}">${corto ? '' : `<span>${esc(x.n)}</span>`}<span class="v n"><b>${pc(x.p)}</b>${casa(x)}</span></div>`;
-function pintarGrupo(g) {
+// La comparación con las casas va aparte, para no repetirla en cada botón
+function compara(f) {
+  const l = f.grupos.filter(g => g.seccion === vista.seccion).flatMap(g => g.filas.filter(x => x.m != null).map(x => ({ g, x, d: x.p - x.m }))).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+  return l.length ? `<div class="carta"><h2>Dónde difiere de las casas</h2>${l.map(({ g, x }) => `<div class="juego" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.n)} <span class="suave chico">${esc(g.nombre)}</span></span><span class="n"><b>${pc(x.p)}</b> <span class="suave chico">casas ${pc(x.m)}</span></span></div>`).join('')}<p class="nota">Cuando difieren mucho, lo normal es que se equivoque el modelo: las casas conocen lesiones y alineaciones.</p></div>` : '';
+}
+const opcion = (f, g, i, corto) => { const x = g.filas[i]; return C.boton(f, g, i, x, 'op', `${corto ? '' : `<span>${esc(x.n)}</span>`}<span class="v n"><b>${pc(x.p)}</b><small>${C.cuota(x).toFixed(2)}${x.c ? '' : ' est.'}</small></span><i style="width:${x.p * 100}%"></i>`); };
+function pintarGrupo(f, g) {
   if (g.filas[0].n.startsWith('Más de ')) {
     let h = '<div class="lineas"><span></span><span class="cab">Más de</span><span class="cab">Menos de</span>';
-    for (let i = 0; i < g.filas.length; i += 2) h += `<span class="x n">${esc(g.filas[i].n.slice(7))}</span>${opcion(g.filas[i], 1)}${opcion(g.filas[i + 1], 1)}`;
+    for (let i = 0; i < g.filas.length; i += 2) h += `<span class="x n">${esc(g.filas[i].n.slice(7))}</span>${opcion(f, g, i, 1)}${opcion(f, g, i + 1, 1)}`;
     return h + '</div>';
   }
-  if (g.id.startsWith('resultado')) return `<div class="rejilla">${g.filas.map(x => opcion(x)).join('')}</div>`;
-  return g.filas.map(x => opcion(x)).join('');
+  if (g.id.startsWith('resultado')) return `<div class="rejilla">${g.filas.map((x, i) => opcion(f, g, i)).join('')}</div>`;
+  return g.filas.map((x, i) => opcion(f, g, i)).join('');
 }
 
 const METRICAS = [['goles', 'Goles'], ['tiros', 'Tiros'], ['arco', 'Tiros al arco'], ['corners', 'Córners'], ['tarjetas', 'Tarjetas'], ['faltas', 'Faltas'], ['fueras', 'Fueras de juego'], ['atajadas', 'Atajadas'], ['posesion', 'Posesión (%)']];
@@ -153,12 +159,13 @@ const rachaDe = id => club(id).racha.map(m => `<div class="juego" style="grid-te
 const MERCADOS_J = [['gol', 'Anota'], ['gol2', 'Anota 2 o más'], ['tiros1', '1+ tiro'], ['tiros2', '2+ tiros'], ['tiros3', '3+ tiros'], ['arco1', '1+ al arco'], ['arco2', '2+ al arco'], ['asis', 'Asiste'], ['tarjeta', 'Recibe tarjeta'], ['atajadas', 'Atajadas']];
 const goleadores = (f, k) => ['local', 'visita'].flatMap(l => f.jugadores[l].map(j => ({ ...j, lado: l, club: l === 'local' ? f.l : f.v }))).filter(j => j.p).sort((a, b) => b.p[k] - a.p[k]);
 const DATO = { gol: ['goles', 'goles'], gol2: ['goles', 'goles'], tiros1: ['tiros', 'tiros'], tiros2: ['tiros', 'tiros'], tiros3: ['tiros', 'tiros'], arco1: ['arco', 'al arco'], arco2: ['arco', 'al arco'], asis: ['asistencias', 'asistencias'], tarjeta: ['tarjetas', 'tarjetas'] };
-const filaJugador = (j, k) => `<div class="jug">${escudo(j.club, 26)}<div><div class="nom">${esc(j.n)}</div><div class="suave chico n">${fijo(j.p90[DATO[k][0]], 2)} ${DATO[k][1]} /90 min, titular ${j.tit} de ${j.de}</div><div class="riel" aria-hidden="true"><i style="width:${j.p[k] * 100}%;--c:var(--${j.lado})"></i></div></div><span class="val n">${pc(j.p[k])}</span></div>`;
+const ETIQUETA = Object.fromEntries([['gol', 'Anota'], ['gol2', 'Anota 2 o más'], ['tiros1', '1 tiro o más'], ['tiros2', '2 tiros o más'], ['tiros3', '3 tiros o más'], ['arco1', '1 tiro al arco o más'], ['arco2', '2 tiros al arco o más'], ['asis', 'Asiste'], ['tarjeta', 'Recibe tarjeta']]);
+const filaJugador = (f, j, k) => C.botonJugador(f, j, k, ETIQUETA[k], 'jug', `${escudo(j.club, 26)}<div><div class="nom">${esc(j.n)}</div><div class="suave chico n">${fijo(j.p90[DATO[k][0]], 2)} ${DATO[k][1]} /90 min, titular ${j.tit} de ${j.de}</div><div class="riel" aria-hidden="true"><i style="width:${j.p[k] * 100}%;--c:var(--${j.lado})"></i></div></div><span class="val n">${pc(j.p[k])}<small>${C.cuota({ p: j.p[k] }).toFixed(2)} est.</small></span>`);
 function verPlantel(f) {
   const k = vista.mercado, menu = `<div class="fila-desliza">${chips('mercado', MERCADOS_J, k)}</div>`;
-  if (k === 'atajadas') return menu + f.grupos.filter(g => g.id.startsWith('atajadas')).map(g => `<div class="carta"><h2>${esc(g.nombre)}</h2><div style="margin-top:12px">${pintarGrupo(g)}</div></div>`).join('');
+  if (k === 'atajadas') return menu + f.grupos.filter(g => g.id.startsWith('atajadas')).map(g => `<div class="carta"><h2>${esc(g.nombre)}</h2><div style="margin-top:12px">${pintarGrupo(f, g)}</div></div>`).join('');
   const l = goleadores(f, k);
-  return `${menu}<div class="carta">${l.map(j => filaJugador(j, k)).join('') || vacio('Aún no hay datos de jugadores.')}</div><p class="nota">Probabilidad si el jugador sale de titular. Las alineaciones se confirman una hora antes; «titular 4 de 5» cuenta los últimos partidos de su equipo.</p>`;
+  return `${menu}<div class="carta">${l.map(j => filaJugador(f, j, k)).join('') || vacio('Aún no hay datos de jugadores.')}</div><p class="nota">Probabilidad si el jugador sale de titular. Las alineaciones se confirman una hora antes; «titular 4 de 5» cuenta los últimos partidos de su equipo.</p>`;
 }
 
 // ---------- tablas y equipos ----------
@@ -225,7 +232,7 @@ function verDescargar() {
 }
 
 // ---------- navegación ----------
-const PAGINAS = { partidos: verPartidos, tablas: verTablas, jugadores: verJugadores, precision: verPrecision, descargar: verDescargar };
+const PAGINAS = { partidos: verPartidos, tablas: verTablas, jugadores: verJugadores, precision: verPrecision, descargar: verDescargar, cupones: C.verCupones };
 let pagina = '', ficha = '', turno = 0;
 const grande = matchMedia('(min-width:1000px)');
 async function pintar(donde, crear) {
@@ -240,7 +247,7 @@ async function ir() {
   const cambia = nueva !== pagina;
   pagina = nueva;
   document.body.classList.toggle('ficha', !!tipo);
-  document.body.classList.toggle('ancho', !tipo && (pagina === 'precision' || pagina === 'descargar'));
+  document.body.classList.toggle('ancho', !tipo && ['precision', 'descargar', 'cupones'].includes(pagina));
   document.querySelectorAll('#barra [data-tab]').forEach(a => a.toggleAttribute('aria-current', a.dataset.tab === pagina));
   if (cambia || !$('lista').innerHTML) { await pintar($('lista'), PAGINAS[pagina]); $('lista').scrollTop = 0; if (!tipo) scrollTo(0, 0); }
   const objetivo = tipo ? tipo + '-' + id : grande.matches && !ficha && app.partidos.length ? 'partido-' + destacado(app.partidos).id : '';
@@ -277,6 +284,9 @@ grande.addEventListener('change', ir);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (pagina === 'descargar' && app) pintar($('lista'), verDescargar); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
-const listo = cargar().then(ir).catch(() => { $('lista').innerHTML = vacio('No pude cargar los datos. Revisa tu conexión.<br><button class="chip" data-reintentar style="margin-top:12px">Reintentar</button>'); });
+const listo = cargar().then(() => {
+  C.iniciar({ esc, pc, escudo, club, cuando, traer, app: () => app, pagina: () => pagina, repintar: () => pintar($('lista'), PAGINAS[pagina]) });
+  return ir();
+}).catch(() => { $('lista').innerHTML = vacio('No pude cargar los datos. Revisa tu conexión.<br><button class="chip" data-reintentar style="margin-top:12px">Reintentar</button>'); });
 await Promise.race([listo, new Promise(r => setTimeout(r, 1200))]);
 abrirOjo();

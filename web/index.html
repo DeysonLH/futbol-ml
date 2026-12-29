@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fútbol ML</title>
 <meta name="description" content="Probabilidades y estadísticas de los próximos partidos de las cinco grandes ligas de Europa, calculadas con Python y machine learning.">
-<meta name="theme-color" content="#08070f">
+<meta name="theme-color" content="#0b0b0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fútbol ML">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body class="cubierto">
-<div class="aurora" aria-hidden="true"></div>
+
 <div class="app">
   <nav id="barra" aria-label="Secciones">
     <a class="marca" href="#partidos"><svg aria-hidden="true"><use href="#ojo"/></svg><span>Fútbol ML<small>por VIZIUM</small></span></a>
@@ -28,9 +28,14 @@
     <a href="#precision" data-tab="precision"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Precisión</span></a>
     <a href="#descargar" data-tab="descargar"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.500M12 15l-4.5-4.500M5 20h14"/></svg><span>Descargar</span></a>
   </nav>
+  <button id="dinero" class="dinero" hidden></button>
   <main id="lista" tabindex="-1"></main>
   <section id="detalle" tabindex="-1" aria-label="Detalle"></section>
 </div>
+
+<button id="barra-cupon" hidden></button>
+<dialog id="hoja" aria-label="Cupón de prueba"><div id="hoja-dentro"></div></dialog>
+<div id="aviso" role="status" popover="manual"></div>
 
 <div id="intro" aria-hidden="true">
   <div class="papel"></div><div class="velo"></div>
