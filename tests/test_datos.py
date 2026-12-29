@@ -28,3 +28,10 @@ def test_avisa_si_falta_una_columna(crudo):
 def test_filtra_ligas(crudo):
     crudo.loc[:9, "Division"] = "XX"
     assert np.isin(limpiar(crudo, ["E0"])["liga"], ["E0"]).all()
+
+
+def test_une_los_nombres_del_mismo_club(crudo):
+    crudo.loc[0, "HomeTeam"], crudo.loc[1, "AwayTeam"] = "Nottm Forest", "Nott'm Forest "
+    df = limpiar(crudo, ["E0"])
+    nombres = set(df["local"]) | set(df["visita"])
+    assert "Nott'm Forest" in nombres and not nombres & {"Nottm Forest", "Nott'm Forest "}

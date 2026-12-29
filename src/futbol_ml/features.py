@@ -30,13 +30,13 @@ def agregar_elo(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict[str, fl
     return df.assign(elo_l=previo_l, elo_v=previo_v), elo
 
 
-def tabla_por_equipo(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+def tabla_por_equipo(df: pd.DataFrame, cfg: dict, estadisticas=ESTADISTICAS) -> pd.DataFrame:
     """Pasa de una fila por partido a dos: una por equipo."""
     partes = []
     for yo, rival, nombre in (("l", "v", "local"), ("v", "l", "visita")):
         t = pd.DataFrame({"partido": df.index, "fecha": df["fecha"], "equipo": df[nombre]})
         t["es_local"] = float(yo == "l")
-        for e in ESTADISTICAS:
+        for e in estadisticas:
             t[f"{e}_favor"], t[f"{e}_contra"] = df[f"{e}_{yo}"], df[f"{e}_{rival}"]
         t["elo_propio"], t["elo_rival"] = df[f"elo_{yo}"], df[f"elo_{rival}"]
         partes.append(t)

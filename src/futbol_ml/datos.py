@@ -13,10 +13,14 @@ COLUMNAS = {
     "HomeTarget": "arco_l", "AwayTarget": "arco_v",
     "HomeCorners": "corners_l", "AwayCorners": "corners_v",
     "HomeFouls": "faltas_l", "AwayFouls": "faltas_v",
-    "HomeYellow": "amarillas_l", "AwayYellow": "amarillas_v",
+    "HomeYellow": "amarillas_l", "AwayYellow": "amarillas_v", "HomeRed": "rojas_l", "AwayRed": "rojas_v",
+    "HTHome": "goles1_l", "HTAway": "goles1_v",
     "OddHome": "cuota_l", "OddDraw": "cuota_e", "OddAway": "cuota_v",
+    "Over25": "cuota_mas", "Under25": "cuota_menos",
 }
 CLAVE = ["fecha", "local", "visita"]
+# El mismo club aparece escrito de dos formas; sin unirlo, su historial se parte en dos.
+UNIFICAR = {"Nottm Forest": "Nott'm Forest", "MGladbach": "M'gladbach", "Preußen Münster": "Preussen Munster"}
 
 
 def descargar(cfg: dict) -> None:
@@ -37,6 +41,8 @@ def limpiar(crudo: pd.DataFrame, ligas: list[str]) -> pd.DataFrame:
     df = crudo[list(COLUMNAS)].rename(columns=COLUMNAS)
     df = df[df["liga"].isin(ligas)].copy()
     df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    for c in ("local", "visita"):
+        df[c] = df[c].str.strip().replace(UNIFICAR)
     df = df.dropna(subset=[*CLAVE, "goles_l", "goles_v"]).drop_duplicates(CLAVE)
 
     # Un tiro al arco también es un tiro: si no cuadra, el dato no es confiable.
@@ -45,6 +51,9 @@ def limpiar(crudo: pd.DataFrame, ligas: list[str]) -> pd.DataFrame:
         df.loc[malo, [f"arco_{lado}", f"tiros_{lado}"]] = float("nan")
     cuotas = ["cuota_l", "cuota_e", "cuota_v"]
     df.loc[(df[cuotas] <= 1).any(axis=1), cuotas] = float("nan")
+
+    for lado in "lv":
+        df[f"tarjetas_{lado}"] = df[f"amarillas_{lado}"] + df[f"rojas_{lado}"]
 
     # 0 = gana local, 1 = empate, 2 = gana visita
     df["resultado"] = 1

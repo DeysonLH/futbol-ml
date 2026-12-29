@@ -1,4 +1,4 @@
-"""Comandos: futbol-ml entrenar | vision | predecir | api"""
+"""Comandos: futbol-ml publicar | entrenar | vision | predecir | api"""
 import argparse
 import json
 
@@ -6,6 +6,7 @@ import json
 def main() -> None:
     ap = argparse.ArgumentParser(prog="futbol-ml", description="Predicción de partidos de fútbol")
     sub = ap.add_subparsers(dest="orden", required=True)
+    sub.add_parser("publicar", help="actualiza los datos y las predicciones de la app web")
     sub.add_parser("entrenar", help="descarga los datos, entrena y evalúa")
     sub.add_parser("vision", help="entrena la CNN de probabilidad de gol")
     p = sub.add_parser("predecir", help="predice un partido")
@@ -16,7 +17,11 @@ def main() -> None:
     a.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
 
-    if args.orden == "entrenar":
+    if args.orden == "publicar":
+        from .publicar import publicar
+
+        publicar()
+    elif args.orden == "entrenar":
         from .entrenar import entrenar
 
         informe = entrenar()

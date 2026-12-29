@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fútbol ML</title>
+<meta name="description" content="Probabilidades y estadísticas de los próximos partidos de las cinco grandes ligas de Europa, calculadas con Python y machine learning.">
+<meta name="theme-color" content="#08070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fútbol ML">
+<meta property="og:title" content="Fútbol ML">
+<meta property="og:description" content="Probabilidades y estadísticas de las cinco grandes ligas, calculadas con Python.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/iconos/icono-180.png">
+<link rel="preload" href="/fuentes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="cubierto">
+<div class="aurora" aria-hidden="true"></div>
+<div class="app">
+  <nav id="barra" aria-label="Secciones">
+    <a class="marca" href="#partidos"><svg aria-hidden="true"><use href="#ojo"/></svg><span>Fútbol ML<small>por VIZIUM</small></span></a>
+    <a href="#partidos" data-tab="partidos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7.6 4.2 3-1.6 5H9.400l-1.6-5zM12 3v4.600M20.6 9.200l-4.4 1.400M17.3 19.300l-2.7-3.700M6.7 19.300l2.7-3.700M3.4 9.200l4.4 1.4"/></svg><span>Partidos</span></a>
+    <a href="#tablas" data-tab="tablas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Tablas</span></a>
+    <a href="#jugadores" data-tab="jugadores"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.500c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg><span>Jugadores</span></a>
+    <a href="#precision" data-tab="precision"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Precisión</span></a>
+    <a href="#descargar" data-tab="descargar"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.500M12 15l-4.5-4.500M5 20h14"/></svg><span>Descargar</span></a>
+  </nav>
+  <main id="lista" tabindex="-1"></main>
+  <section id="detalle" tabindex="-1" aria-label="Detalle"></section>
+</div>
+
+<div id="intro" aria-hidden="true">
+  <div class="papel"></div><div class="velo"></div>
+  <svg class="firma" viewBox="300 180 600 320"><g transform="translate(600 300) scale(1.05) translate(-162 -108)"><path d="M114 25L220 130A57 57 0 0 1 174 154A57 57 0 0 1 119 83L137 98H160L102 38A94 94 0 0 1 114 25ZM90 54A94 94 0 0 0 246 157L233 144A75 75 0 0 1 105 68Z"/></g>
+    <g class="palabra"><text x="640" y="452" text-anchor="end" font-size="56" font-weight="750" letter-spacing="7">VIZIUM</text><path d="M662 416V458" stroke="#101011" stroke-width="2"/><text x="683" y="451" font-size="24" letter-spacing="1">Software</text></g></svg>
+  <canvas></canvas>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ojo" viewBox="70 0 188 195"><path fill="currentColor" d="M114 25L220 130A57 57 0 0 1 174 154A57 57 0 0 1 119 83L137 98H160L102 38A94 94 0 0 1 114 25ZM90 54A94 94 0 0 0 246 157L233 144A75 75 0 0 1 105 68Z"/></symbol></svg>
+<noscript>Esta app necesita JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
