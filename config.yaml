@@ -1,0 +1,28 @@
+# Todo lo que cambia entre experimentos vive aquí, no en el código.
+semilla: 42
+
+datos:
+  url: https://raw.githubusercontent.com/xgabora/Club-Football-Match-Data-2000-2025/main/data/Matches.csv
+  ruta: data/Matches.csv
+  # Ligas que se predicen. Para añadir otra basta con escribir su código.
+  ligas: [E0, SP1, I1, D1, F1]
+  # Segundas divisiones: solo dan historial a los equipos que ascienden.
+  ligas_apoyo: [E1, SP2, I2, D2, F2]
+
+# Corte temporal. Nunca se mezclan partidos futuros en el entrenamiento.
+cortes:
+  inicio: "2006-07-01"
+  validacion: "2022-07-01"
+  prueba: "2023-07-01"
+
+elo: {inicial: 1500, k: 20, ventaja_local: 65}
+
+forma: {ventanas: [5, 20], secuencia: 10}
+
+red: {canales: 32, oculto: 64, dropout: 0.3, lr: 0.001, lote: 256, epocas: 40, paciencia: 6}
+
+vision:
+  # [competencia, temporada] de StatsBomb Open Data
+  entrenamiento: [[2, 27], [11, 27], [12, 27], [43, 3], [55, 43]]
+  validacion: [[43, 106], [1267, 107]]
+  prueba: [[55, 282], [223, 282]]

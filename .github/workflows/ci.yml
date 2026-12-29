@@ -1,0 +1,25 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==$(grep '^torch==' requirements.txt | cut -d= -f3) --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t futbol-ml .
+      - run: |
+          docker run -d -p 8000:8000 futbol-ml
+          curl --retry 15 --retry-delay 2 --retry-all-errors -fsS localhost:8000/salud
+          curl -fsS -X POST localhost:8000/predecir -H 'Content-Type: application/json' -d '{"local":"Barcelona","visita":"Sevilla"}'

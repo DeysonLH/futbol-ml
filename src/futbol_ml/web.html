@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fútbol ML</title>
+<style>
+:root{--fondo:#f6f7f4;--tarjeta:#fff;--texto:#17201a;--suave:#5d6b61;--linea:#dfe4dd;--l:#1f6f43;--e:#a3ada5;--v:#c2571a}
+@media (prefers-color-scheme:dark){:root{--fondo:#111713;--tarjeta:#19211c;--texto:#eaf0eb;--suave:#9daba1;--linea:#2c372f;--l:#4fae7b;--e:#6d7a70;--v:#e58a4e}}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:40px 20px}h1{margin:0;font-size:30px}h2{font-size:17px;margin:0 0 12px}
+p{margin:6px 0;color:var(--suave)}.t{background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;padding:20px;margin-top:18px}
+form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}label{font-size:14px;color:var(--suave)}
+select,button{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--linea);background:var(--fondo);color:var(--texto);margin-top:4px}
+button{background:var(--l);color:#fff;border:0;font-weight:600;cursor:pointer}@media (prefers-color-scheme:dark){button{color:#0d1510}}
+.barra{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin:14px 0 6px}.barra i{display:block}
+.tres{display:grid;grid-template-columns:repeat(3,1fr)}.tres b{display:block;font-size:28px}.tres div:nth-child(2){text-align:center}.tres div:nth-child(3){text-align:right}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dos .t{margin-top:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-top:1px solid var(--linea);text-align:right;font-weight:400}tr:first-child>*{border:0}td:first-child,th:first-child{text-align:left}th{color:var(--suave)}
+#error{color:var(--v)}[hidden]{display:none!important}
+@media(max-width:640px){form,.dos{grid-template-columns:1fr}.tres b{font-size:22px}}
+</style>
+</head>
+<body><main>
+<h1>Fútbol ML</h1>
+<p>Elige un partido de las cinco grandes ligas. <span id="hasta"></span></p>
+<form class="t" id="f">
+<label>Liga<select id="liga"></select></label>
+<label>Local<select id="local"></select></label>
+<label>Visita<select id="visita"></select></label>
+<button>Predecir</button>
+</form>
+<p id="error" role="alert"></p>
+<section id="r" hidden aria-live="polite">
+<div class="t"><h2 id="titulo"></h2><div class="barra" id="barra"></div><div class="tres" id="tres"></div></div>
+<div class="dos" style="margin-top:18px">
+<div class="t"><h2>Marcadores más probables</h2><table id="marcadores"></table></div>
+<div class="t"><h2>Últimos 10 partidos</h2><table id="forma"></table></div>
+</div>
+<p>Es una estimación estadística. Las casas de apuestas aciertan más que este modelo: no sirve para apostar.</p>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),pc=x=>Math.round(x*100)+' %';
+const LIGAS={E0:'Inglaterra',SP1:'España',I1:'Italia',D1:'Alemania',F1:'Francia'};let E={};
+const op=(s,xs)=>s.replaceChildren(...xs.map(([v,t])=>new Option(t,v)));
+const fila=(cs,h)=>{const tr=document.createElement('tr');cs.forEach(c=>{const d=document.createElement(h?'th':'td');d.textContent=c;tr.append(d)});return tr};
+function lista(){const q=Object.keys(E).filter(e=>E[e]===$('liga').value).sort();op($('local'),q.map(e=>[e,e]));op($('visita'),q.map(e=>[e,e]));$('visita').selectedIndex=1}
+async function predecir(ev){ev?.preventDefault();$('error').textContent='';
+ const r=await fetch('/predecir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({local:$('local').value,visita:$('visita').value})});
+ const d=await r.json();if(!r.ok){$('error').textContent=typeof d.detail==='string'?d.detail:'No se pudo predecir.';$('r').hidden=true;return}
+ const p=d.probabilidad,ks=[['local',d.local,'--l'],['empate','Empate','--e'],['visita',d.visita,'--v']];
+ $('titulo').textContent=`${d.local} contra ${d.visita}`;
+ $('barra').replaceChildren(...ks.map(([k,,c])=>{const i=document.createElement('i');i.style.cssText=`width:${p[k]*100}%;background:var(${c})`;return i}));
+ $('tres').replaceChildren(...ks.map(([k,n])=>{const x=document.createElement('div'),b=document.createElement('b');b.textContent=pc(p[k]);x.append(b,n);return x}));
+ $('marcadores').replaceChildren(...d.marcadores.map(m=>fila([m.marcador,pc(m.probabilidad)])),fila(['Más de 2,5 goles',pc(d.mas_de_2_5_goles)]),fila(['Ambos anotan',pc(d.ambos_anotan)]));
+ const a=d.ultimos_10.local,b=d.ultimos_10.visita;
+ $('forma').replaceChildren(fila(['',d.local,d.visita],1),...[['Ganados','ganados'],['Empatados','empatados'],['Perdidos','perdidos'],['Goles a favor','goles_favor'],['Goles en contra','goles_contra'],['Ambos anotan','ambos_anotan'],['Más de 2,5 goles','mas_de_2_5']].map(([t,k])=>fila([t,a[k],b[k]])));
+ $('r').hidden=false}
+(async()=>{E=await(await fetch('/equipos')).json();const s=await(await fetch('/salud')).json();$('hasta').textContent='Datos hasta el '+s.datos_hasta+'.';
+ op($('liga'),Object.entries(LIGAS).filter(([k])=>Object.values(E).includes(k)));$('liga').value='SP1';lista();$('liga').onchange=lista;$('f').onsubmit=predecir;
+ if(E.Barcelona&&E.Sevilla){$('local').value='Barcelona';$('visita').value='Sevilla'}predecir()})();
+</script></body></html>

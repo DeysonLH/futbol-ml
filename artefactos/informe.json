@@ -1,0 +1,187 @@
+{
+  "fecha": "2026-12-29T04:02:53+00:00",
+  "versiones": {
+    "python": "3.13.18",
+    "sklearn": "1.9.1",
+    "torch": "2.16.0+cu132"
+  },
+  "datos": {
+    "entrenamiento": 28735,
+    "validacion": 1826,
+    "prueba": 5354,
+    "prueba_desde": "2023-08-11",
+    "prueba_hasta": "2026-09-03",
+    "variables": 45
+  },
+  "validacion": {
+    "Frecuencias (línea base)": {
+      "log_loss": 1.0631655383963905,
+      "rps": 0.22916967479492595,
+      "acierto": 0.45728368017524645,
+      "calibracion": 0.0015787146879115421
+    },
+    "Softmax propio (NumPy)": {
+      "log_loss": 0.9850368296903205,
+      "rps": 0.20234721995616098,
+      "acierto": 0.5284775465498357,
+      "calibracion": 0.010623518001183043
+    },
+    "Regresión logística": {
+      "log_loss": 0.9843877398126826,
+      "rps": 0.20226226737269476,
+      "acierto": 0.5306681270536692,
+      "calibracion": 0.011832445451011116
+    },
+    "Random Forest": {
+      "log_loss": 0.9858888419843514,
+      "rps": 0.20228637343634825,
+      "acierto": 0.5372398685651698,
+      "calibracion": 0.009577593183095761
+    },
+    "Poisson": {
+      "log_loss": 0.9862432700420001,
+      "rps": 0.20247870915631,
+      "acierto": 0.5257393209200438,
+      "calibracion": 0.008623126800726069
+    },
+    "XGBoost": {
+      "log_loss": 0.9847848415374756,
+      "rps": 0.20203522029832768,
+      "acierto": 0.5399780941949617,
+      "calibracion": 0.013652504804296271
+    },
+    "Red neuronal (PyTorch)": {
+      "log_loss": 0.9872402084845158,
+      "rps": 0.2029073676581175,
+      "acierto": 0.5345016429353778,
+      "calibracion": 0.01590455480897775
+    },
+    "Mezcla": {
+      "log_loss": 0.9831230749914153,
+      "rps": 0.20178921972939018,
+      "acierto": 0.5383351588170865,
+      "calibracion": 0.010030079150082348
+    }
+  },
+  "prueba": {
+    "Frecuencias (línea base)": {
+      "log_loss": 1.0765546469365135,
+      "rps": 0.23071917955999713,
+      "acierto": 0.43126634292118043,
+      "calibracion": 0.015766176814799138
+    },
+    "Softmax propio (NumPy)": {
+      "log_loss": 0.9821616378051583,
+      "rps": 0.19823593774680126,
+      "acierto": 0.5302577512140456,
+      "calibracion": 0.01246139079527377
+    },
+    "Regresión logística": {
+      "log_loss": 0.982182230429525,
+      "rps": 0.1983417834179035,
+      "acierto": 0.5276428838251774,
+      "calibracion": 0.011224531188152927
+    },
+    "Random Forest": {
+      "log_loss": 0.9831910249381456,
+      "rps": 0.19866805668603293,
+      "acierto": 0.5278296600672394,
+      "calibracion": 0.006144747250859859
+    },
+    "Poisson": {
+      "log_loss": 0.982171565539266,
+      "rps": 0.19808550270008524,
+      "acierto": 0.5304445274561076,
+      "calibracion": 0.012570130656911914
+    },
+    "XGBoost": {
+      "log_loss": 0.9855852127075195,
+      "rps": 0.1995252777975883,
+      "acierto": 0.5242809114680612,
+      "calibracion": 0.011156529883951855
+    },
+    "Red neuronal (PyTorch)": {
+      "log_loss": 0.9817666070713013,
+      "rps": 0.1982634954147197,
+      "acierto": 0.5270825550989914,
+      "calibracion": 0.009429957811354094
+    },
+    "Mezcla": {
+      "log_loss": 0.9824927846255078,
+      "rps": 0.19854520891481214,
+      "acierto": 0.5278296600672394,
+      "calibracion": 0.010161592618287618
+    },
+    "Casas de apuestas (referencia)": {
+      "log_loss": 0.9654652548518687,
+      "rps": 0.19325057058239156,
+      "acierto": 0.5403436682853942,
+      "calibracion": 0.010380338945046473
+    }
+  },
+  "comparaciones_log_loss": {
+    "mezcla_vs_base": [
+      -0.09406186231100568,
+      -0.10327418695408777,
+      -0.08408889428928584
+    ],
+    "mezcla_vs_logistica": [
+      0.0003105541959828152,
+      -0.0009455462848499272,
+      0.0015057773766940417
+    ],
+    "mezcla_vs_mercado": [
+      0.01702752977363912,
+      0.013575608419144167,
+      0.02040657825266847
+    ]
+  },
+  "pesos_mezcla": {
+    "Regresión logística": 0.5,
+    "XGBoost": 0.5,
+    "Red neuronal (PyTorch)": 0.0,
+    "Poisson": 0.0
+  },
+  "xgboost": {
+    "max_depth": 3,
+    "min_child_weight": 20,
+    "colsample_bytree": 0.7
+  },
+  "logistica_C": 0.003,
+  "estilos": {
+    "equipos_temporada": 1913,
+    "k": 2,
+    "siluetas": {
+      "2": 0.2959523044327209,
+      "3": 0.18934452574487146,
+      "4": 0.18368676060414707,
+      "5": 0.15958557175720628,
+      "6": 0.1540416953017039
+    },
+    "estabilidad": 0.9877700259668781,
+    "varianza_pca": [
+      0.5057693210691548,
+      0.1881341320890728
+    ],
+    "centros": [
+      {
+        "tiros": -0.5,
+        "tiros_rival": 0.45,
+        "puntería": -0.29,
+        "corners": -0.46,
+        "corners_rival": 0.45,
+        "faltas": 0.29,
+        "amarillas": 0.27
+      },
+      {
+        "tiros": 0.99,
+        "tiros_rival": -0.9,
+        "puntería": 0.59,
+        "corners": 0.92,
+        "corners_rival": -0.89,
+        "faltas": -0.57,
+        "amarillas": -0.54
+      }
+    ]
+  }
+}
