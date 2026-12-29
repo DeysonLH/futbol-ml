@@ -1,4 +1,4 @@
-@font-face{font-family:"Inter Tight";src:url(/fuentes/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(fuentes/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--fondo:#08070f;--tinta:#f5f3ff;--suave:#aaa4c6;--tenue:#7d7799;--linea:rgba(255,255,255,.09);
 --carta:rgba(255,255,255,.055);--carta2:rgba(255,255,255,.09);--violeta:#8f74ff;--hondo:#4a37c9;--local:#9d86ff;--empate:#625c82;--visita:#ff9f66;--bien:#5fd6a2;--mal:#ff7d8c;
 --radio:22px;--barra-alto:calc(74px + env(safe-area-inset-bottom))}

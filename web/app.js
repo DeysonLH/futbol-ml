@@ -1,7 +1,7 @@
-import { abrirOjo } from '/ojo.js';
+import { abrirOjo } from './ojo.js';
 
 // Python publica los datos cada día en la rama «datos». Si no se llega a ella, se usa la copia incluida en el sitio.
-const FUENTES = ['https://raw.githubusercontent.com/DeysonLH/futbol-ml/datos/', '/datos/'];
+const FUENTES = ['https://raw.githubusercontent.com/DeysonLH/futbol-ml/datos/', 'datos/'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pc = x => (x >= .995 ? '99' : x < .01 ? '<1' : Math.round(x * 100)) + ' %';
@@ -219,7 +219,7 @@ function verDescargar() {
   <div class="carta">${dentro ? '<h2>Ya la tienes instalada</h2><p class="suave" style="margin-top:6px">Se actualiza sola cada vez que la abres.</p>' : `<h2>Llévala en el celular</h2><p class="suave" style="margin:6px 0 16px">Se instala desde el navegador, sin tienda. Ocupa muy poco y abre a pantalla completa.</p>${instalar ? '<button class="boton" data-instalar>Instalar Fútbol ML</button>' : ''}
     <h3 style="margin-top:18px">Android</h3><ol class="pasos"><li>Abre este enlace en Chrome.</li><li>Toca los tres puntos y luego «Instalar app» o «Agregar a la pantalla principal».</li></ol>
     <h3 style="margin-top:18px">iPhone</h3><ol class="pasos"><li>Abre este enlace en Safari.</li><li>Toca Compartir y luego «Agregar a inicio».</li></ol>`}</div>
-  <div class="carta qr"><h2>Ábrela en el celular</h2><img src="/iconos/qr.svg" alt="Código QR para abrir la app"><p class="suave chico centro">Escanéalo con la cámara.</p></div></div>
+  <div class="carta qr"><h2>Ábrela en el celular</h2><img src="iconos/qr.svg" alt="Código QR para abrir la app"><p class="suave chico centro">Escanéalo con la cámara.</p></div></div>
   <div class="carta" style="margin-top:14px"><h2>Cómo funciona</h2><p style="margin-top:8px">Python aprende de ${h.partidos.toLocaleString('es-PE')} partidos desde 2006 y de ${h.jugadores.toLocaleString('es-PE')} jugadores de esta temporada. Con scikit-learn y XGBoost estima goles, tiros, córners y tarjetas, y de ahí calcula cada mercado. ${app.gemini ? 'Gemini solo redacta los resúmenes: no calcula ninguna probabilidad.' : ''}</p>
   <p class="nota">Datos: <a href="https://github.com/oladeeayo/open-matchday" style="text-decoration:underline">open-matchday</a> y <a href="https://github.com/xgabora/Club-Football-Match-Data-2000-2025" style="text-decoration:underline">Club Football Match Data</a>, con información de Football-Data.co.uk. Uso personal y no comercial. <a href="https://github.com/DeysonLH/futbol-ml" style="text-decoration:underline">Ver el código</a>.</p></div>${pie()}`;
 }
@@ -275,7 +275,7 @@ document.addEventListener('input', e => { if (e.target.id === 'busca') $('rankin
 addEventListener('hashchange', ir);
 grande.addEventListener('change', ir);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (pagina === 'descargar' && app) pintar($('lista'), verDescargar); });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
 const listo = cargar().then(ir).catch(() => { $('lista').innerHTML = vacio('No pude cargar los datos. Revisa tu conexión.<br><button class="chip" data-reintentar style="margin-top:12px">Reintentar</button>'); });
 await Promise.race([listo, new Promise(r => setTimeout(r, 1200))]);
