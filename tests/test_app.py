@@ -11,6 +11,7 @@ from futbol_ml.conteos import METAS, ModeloConteo, filas_por_equipo, variables
 from futbol_ml.equipos import EQUIPOS, canonico
 from futbol_ml.jugadores import ModeloJugadores, al_menos, con_posicion
 from futbol_ml.mercados import calcular, distribucion, lineas_cercanas, matriz, resultado
+from futbol_ml.publicar import un_decimal
 
 PAR = {"rho": -0.04, "primer_tiempo": 0.45, "corners_primer_tiempo": 0.476,
        "alfa": dict.fromkeys(METAS, 0.03), "alfa_total": dict.fromkeys(METAS, 0.01)}
@@ -140,3 +141,8 @@ def test_nombres_de_clubes():
     assert len(EQUIPOS) == 96 and all(len(e["sigla"]) == 3 for e in EQUIPOS.values())
     with pytest.raises(KeyError, match="Club nuevo"):
         canonico("Club nuevo")
+
+
+def test_el_resumen_redondea_igual_que_la_app():
+    # JavaScript muestra (1.45).toFixed(1) como 1.4
+    assert un_decimal(1.4533) == 1.4 and un_decimal(1.46) == 1.5

@@ -143,7 +143,7 @@ pip install -r requirements.txt && pip install -e .
 
 futbol-ml publicar                     # baja los datos del día y recalcula todo (1 minuto)
 python -m http.server 8200 -d web      # abre la app en localhost:8200
-pytest                                 # 36 pruebas, sin internet
+pytest                                 # 37 pruebas, sin internet
 ```
 
 Para los resúmenes con Gemini, crea una clave gratuita en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en la variable `GEMINI_API_KEY`. Sin ella, la app usa resúmenes automáticos.

@@ -119,6 +119,11 @@ def evaluar(par: dict, mu: dict, partidos: pd.DataFrame, previos: pd.DataFrame) 
     return informe, pd.DataFrame(P3, index=j.index, columns=["p_l", "p_e", "p_v"])
 
 
+def un_decimal(x: float) -> float:
+    """Igual que la app: redondea la cifra ya publicada con dos decimales, no la original."""
+    return float(f"{round(x, 2):.1f}")
+
+
 def _r(v, n):
     return round(float(v), n) if isinstance(v, (float, np.floating)) else v
 
@@ -259,7 +264,7 @@ def publicar(cfg: dict | None = None, ahora: datetime | None = None, bajar: bool
         resumen.append({
             "id": id_, "liga": LIGAS[x.liga]["nombre"], "local": a["nombre"], "visita": b["nombre"],
             "probabilidad": {k: round(f["p"] * 100) for k, f in zip(("local", "empate", "visita"), uno, strict=True)},
-            "goles_esperados": {"local": round(m["goles"][0], 1), "visita": round(m["goles"][1], 1)},
+            "goles_esperados": {"local": un_decimal(cab["g"][0]), "visita": un_decimal(cab["g"][1])},
             "promedios": {k: {"goles": round(d["goles_favor"], 1), "goles_recibidos": round(d["goles_contra"], 1),
                               "tiros_al_arco": round(d["arco_favor"], 1), "corners": round(d["corners_favor"], 1)}
                           for k, d in (("local", prom[x.local]["todo"]), ("visita", prom[x.visita]["todo"]))},
