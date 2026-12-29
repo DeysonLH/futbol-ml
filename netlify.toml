@@ -1,8 +1,11 @@
 # Sitio estático: los datos los calcula Python (futbol-ml publicar) y se leen como JSON.
 [build]
-  publish = "web"
-  # Solo construye si cambió la app: los datos diarios van por la rama «datos» y no gastan créditos.
-  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- web netlify.toml'
+  # Con «base» en web, Netlify no confunde config.yaml con Hugo ni instala las librerías de Python.
+  base = "web"
+  publish = "."
+  command = "echo 'Sitio estático: no hay nada que construir'"
+  # Solo publica si cambió la app: los datos diarios van por la rama «datos» y no gastan créditos.
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ../netlify.toml'
 
 [[headers]]
   for = "/*"
