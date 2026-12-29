@@ -86,7 +86,7 @@ K-Means separa dos grupos: equipos que dominan (más tiros, más corners, menos 
 
 ## Úsalo
 
-Necesitas Python 3.11 o superior. Los modelos entrenados ya vienen en el repositorio.
+Necesitas Python 3.12 o superior (probado en 3.13). Los modelos entrenados ya vienen en el repositorio.
 
 ```bash
 git clone https://github.com/DeysonLH/futbol-ml && cd futbol-ml

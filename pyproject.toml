@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "futbol-ml"
 version = "1.0.0"
 description = "Predicción de partidos de fútbol: datos, machine learning, deep learning y visión computacional"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
   "numpy>=2.0", "pandas>=2.2", "scikit-learn>=1.5", "xgboost>=2.1", "torch>=2.4",
