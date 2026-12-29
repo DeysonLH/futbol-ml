@@ -148,6 +148,8 @@ pytest                                 # 36 pruebas, sin internet
 
 Para los resúmenes con Gemini, crea una clave gratuita en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en la variable `GEMINI_API_KEY`. Sin ella, la app usa resúmenes automáticos.
 
+Cada día a las 2:23 a. m. (Lima), [GitHub Actions](.github/workflows/datos.yml) recalcula todo y lo guarda en la rama `datos`, de donde lo lee la app.
+
 El laboratorio se repite con `futbol-ml entrenar` y `futbol-ml vision`. También hay una API: `futbol-ml api`.
 
 ## Límites

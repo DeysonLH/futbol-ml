@@ -1,0 +1,30 @@
+name: datos
+# Cada mañana baja los datos nuevos, recalcula y los deja en la rama «datos». La app los lee desde GitHub,
+# así que Netlify no construye nada ni gasta créditos.
+on:
+  schedule: [{ cron: "23 7 * * *" }]   # 2:23 a. m. en Lima, después de que se renueva la fuente
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/datos.yml", "src/**", "config.yaml", "requirements.txt"]
+permissions: { contents: write }
+concurrency: datos
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==$(grep '^torch==' requirements.txt | cut -d= -f3) --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      - run: python -W ignore -m futbol_ml.cli publicar
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - name: Guardar en la rama datos
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          cd web/datos && git init -q -b datos && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Datos del día [skip netlify]"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" datos
